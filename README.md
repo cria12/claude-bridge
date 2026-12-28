@@ -38,7 +38,7 @@ Everything is stored on your computer. No account, no cloud server, no npm depen
 
 ![Projects panel in Claude Code (illustration)](docs/images/code-pane.png)
 
-> Images use invented data. The widget buttons are in Portuguese for now; the steps below translate them.
+> Images use invented data. The widgets follow your language (the 8 on this page); any other language gets English.
 
 ## How it works
 
@@ -96,9 +96,9 @@ flowchart LR
 
 ## Use it in Claude Code
 
-1. Open a new session and press **Projetos** (Projects) above the message box, or type `/projetos`.
-2. Press **Ver chats** (See chats) on a project.
-3. Press **Carregar** (Load) on a chat. **Carregar projeto** loads the project's recent history instead.
+1. Open a new session and press **Projects** above the message box, or type `/bridge`.
+2. Press **See chats** on a project.
+3. Press **Load** on a chat. **Load project** loads the project's recent history instead.
 4. Send your next message. Claude reads the chat together with it.
 
 From the keyboard, use the project name:
@@ -116,7 +116,7 @@ From the keyboard, use the project name:
    ```
 
 2. Allow the `claude-bridge` tool if the app asks.
-3. Press **Ver chats** (See chats) on a project, then **Juntar** (Add) on a chat. **Retirar** removes it.
+3. Press **See chats** on a project, then **Add** on a chat. **Remove** takes it out again.
 4. Send your next message. Claude reads the chat together with it.
 
 > The widget belongs to the conversation where you asked for it, so ask again in each new chat.
@@ -153,7 +153,7 @@ Settings, files, HTTP API and uninstall steps are in the [reference](docs/refere
 Quit the app completely, not just the window, open it again and ask in a conversation. It never appears on the empty home screen.
 
 **The panel says the server is stopped**<br>
-Press **Iniciar** (Start) or run `bin/start-bridge.sh`.
+Press **Start** or run `bin/start-bridge.sh`.
 
 **An old session is missing**<br>
 Only the last 7 days are read by default. See `CLAUDE_BRIDGE_BACKFILL_DAYS` in the reference.

@@ -38,7 +38,7 @@ Todo se guarda en tu ordenador. Sin cuenta, sin servidor en la nube y sin depend
 
 ![Panel de proyectos en Claude Code (ilustración)](../images/code-pane.png)
 
-> Las imágenes usan datos inventados. Los botones de los widgets están en portugués por ahora; los pasos de abajo los traducen.
+> Las imágenes usan datos inventados. Los widgets siguen tu idioma (los 8 de esta página); en los demás aparecen en inglés.
 
 ## Cómo funciona
 
@@ -96,9 +96,9 @@ flowchart LR
 
 ## Cómo usarlo en Claude Code
 
-1. Abre una sesión nueva y pulsa **Projetos** (Proyectos) encima del cuadro de mensaje, o escribe `/projetos`.
+1. Abre una sesión nueva y pulsa **Proyectos** encima del cuadro de mensaje, o escribe `/bridge`.
 2. Pulsa **Ver chats** en un proyecto.
-3. Pulsa **Carregar** (Cargar) en un chat. **Carregar projeto** carga el historial reciente de todo el proyecto.
+3. Pulsa **Cargar** en un chat. **Cargar proyecto** carga el historial reciente de todo el proyecto.
 4. Envía tu siguiente mensaje. Claude lee el chat junto con él.
 
 Desde el teclado, usa el nombre del proyecto:
@@ -116,7 +116,7 @@ Desde el teclado, usa el nombre del proyecto:
    ```
 
 2. Autoriza la herramienta `claude-bridge` si la aplicación lo pide.
-3. Pulsa **Ver chats** en un proyecto y después **Juntar** (Añadir) en un chat. **Retirar** lo quita.
+3. Pulsa **Ver chats** en un proyecto y después **Añadir** en un chat. **Quitar** lo quita.
 4. Envía tu siguiente mensaje. Claude lee el chat junto con él.
 
 > El widget pertenece a la conversación donde lo pediste, así que pídelo de nuevo en cada chat nuevo.

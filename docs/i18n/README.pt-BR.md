@@ -38,7 +38,7 @@ Tudo fica guardado no seu computador. Sem conta, sem servidor na nuvem e sem dep
 
 ![Painel Projetos no Claude Code (ilustração)](../images/code-pane.png)
 
-> As imagens usam dados inventados. O painel está em inglês; os botões dos widgets estão em português.
+> As imagens usam dados inventados. O painel está em inglês; os widgets seguem o seu idioma (os 8 desta página) e usam inglês nos demais.
 
 ## Como funciona
 
@@ -96,7 +96,7 @@ flowchart LR
 
 ## Como usar no Claude Code
 
-1. Abra uma sessão nova e clique em **Projetos**, acima da caixa de mensagem, ou digite `/projetos`.
+1. Abra uma sessão nova e clique em **Projetos**, acima da caixa de mensagem, ou digite `/bridge` (ou `/projetos`).
 2. Clique em **Ver chats** em um projeto.
 3. Clique em **Carregar** em um chat. **Carregar projeto** traz o histórico recente do projeto inteiro.
 4. Envie sua próxima mensagem. O Claude lê o chat junto com ela.

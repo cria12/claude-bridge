@@ -38,7 +38,7 @@ Alles wird auf deinem Computer gespeichert. Kein Konto, kein Cloud-Server, keine
 
 ![Projektbereich in Claude Code (Illustration)](../images/code-pane.png)
 
-> Die Bilder zeigen erfundene Daten. Die Schaltflächen der Widgets sind vorerst auf Portugiesisch; die Schritte unten übersetzen sie.
+> Die Bilder zeigen erfundene Daten. Die Widgets folgen deiner Sprache (die 8 auf dieser Seite); sonst erscheinen sie auf Englisch.
 
 ## So funktioniert es
 
@@ -96,9 +96,9 @@ flowchart LR
 
 ## Verwendung in Claude Code
 
-1. Öffne eine neue Sitzung und klicke über dem Nachrichtenfeld auf **Projetos** (Projekte) oder tippe `/projetos`.
-2. Klicke bei einem Projekt auf **Ver chats** (Chats ansehen).
-3. Klicke bei einem Chat auf **Carregar** (Laden). **Carregar projeto** lädt stattdessen den jüngsten Verlauf des Projekts.
+1. Öffne eine neue Sitzung und klicke über dem Nachrichtenfeld auf **Projekte** oder tippe `/bridge`.
+2. Klicke bei einem Projekt auf **Chats ansehen**.
+3. Klicke bei einem Chat auf **Laden**. **Projekt laden** lädt stattdessen den jüngsten Verlauf des Projekts.
 4. Sende deine nächste Nachricht. Claude liest den Chat zusammen mit ihr.
 
 Über die Tastatur mit dem Projektnamen:
@@ -116,7 +116,7 @@ flowchart LR
    ```
 
 2. Erlaube das Tool `claude-bridge`, falls die App fragt.
-3. Klicke bei einem Projekt auf **Ver chats** (Chats ansehen) und dann bei einem Chat auf **Juntar** (Hinzufügen). **Retirar** entfernt ihn.
+3. Klicke bei einem Projekt auf **Chats ansehen** und dann bei einem Chat auf **Hinzufügen**. **Entfernen** nimmt ihn wieder heraus.
 4. Sende deine nächste Nachricht. Claude liest den Chat zusammen mit ihr.
 
 > Das Widget gehört zu der Unterhaltung, in der du es angefordert hast. Bitte in jedem neuen Chat erneut darum.
@@ -153,7 +153,7 @@ Einstellungen, Dateien, HTTP-API und Deinstallation stehen in der [Referenz](../
 Beende die App vollständig, nicht nur das Fenster, öffne sie neu und frage in einer Unterhaltung danach. Auf dem leeren Startbildschirm erscheint es nie.
 
 **Der Bereich meldet, dass der Server gestoppt ist**<br>
-Klicke auf **Iniciar** (Starten) oder führe `bin/start-bridge.sh` aus.
+Klicke auf **Starten** oder führe `bin/start-bridge.sh` aus.
 
 **Eine alte Sitzung fehlt**<br>
 Standardmäßig werden nur die letzten 7 Tage gelesen. Siehe `CLAUDE_BRIDGE_BACKFILL_DAYS` in der Referenz.

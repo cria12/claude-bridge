@@ -38,7 +38,7 @@ Tutto resta salvato sul tuo computer. Nessun account, nessun server cloud, nessu
 
 ![Riquadro Progetti in Claude Code (illustrazione)](../images/code-pane.png)
 
-> Le immagini usano dati inventati. I pulsanti dei widget per ora sono in portoghese; i passaggi qui sotto li traducono.
+> Le immagini usano dati inventati. I widget seguono la tua lingua (le 8 di questa pagina); per le altre appaiono in inglese.
 
 ## Come funziona
 
@@ -96,9 +96,9 @@ flowchart LR
 
 ## Come usarlo in Claude Code
 
-1. Apri una nuova sessione e premi **Projetos** (Progetti) sopra la casella del messaggio, oppure scrivi `/projetos`.
-2. Premi **Ver chats** (Vedi chat) su un progetto.
-3. Premi **Carregar** (Carica) su una chat. **Carregar projeto** carica invece la cronologia recente del progetto.
+1. Apri una nuova sessione e premi **Progetti** sopra la casella del messaggio, oppure scrivi `/bridge`.
+2. Premi **Vedi chat** su un progetto.
+3. Premi **Carica** su una chat. **Carica progetto** carica invece la cronologia recente del progetto.
 4. Invia il messaggio successivo. Claude legge la chat insieme a esso.
 
 Dalla tastiera, usa il nome del progetto:
@@ -116,7 +116,7 @@ Dalla tastiera, usa il nome del progetto:
    ```
 
 2. Autorizza lo strumento `claude-bridge` se l'app lo chiede.
-3. Premi **Ver chats** (Vedi chat) su un progetto e poi **Juntar** (Aggiungi) su una chat. **Retirar** la toglie.
+3. Premi **Vedi chat** su un progetto e poi **Aggiungi** su una chat. **Togli** la rimuove.
 4. Invia il messaggio successivo. Claude legge la chat insieme a esso.
 
 > Il widget appartiene alla conversazione in cui lo hai chiesto, quindi chiedilo di nuovo in ogni nuova chat.
@@ -153,7 +153,7 @@ Impostazioni, file, API HTTP e disinstallazione sono nel [riferimento](../refere
 Chiudi del tutto l'app, non solo la finestra, riaprila e chiedilo in una conversazione. Non appare mai nella schermata iniziale vuota.
 
 **Il riquadro dice che il server è fermo**<br>
-Premi **Iniciar** (Avvia) o esegui `bin/start-bridge.sh`.
+Premi **Avvia** o esegui `bin/start-bridge.sh`.
 
 **Manca una vecchia sessione**<br>
 Per impostazione predefinita si leggono solo gli ultimi 7 giorni. Vedi `CLAUDE_BRIDGE_BACKFILL_DAYS` nel riferimento.

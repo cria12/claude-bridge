@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import http from 'node:http';
 import { createInterface } from 'node:readline';
 import test from 'node:test';
@@ -52,13 +53,34 @@ test('bad input is refused before it reaches a URL', async () => {
   for (const project of ['../x', 'a/b', undefined, 5]) {
     const result = await call('list_code_chats', { project });
     assert.equal(result.isError, true);
-    assert.match(result.content[0].text, /inválido/);
+    assert.match(result.content[0].text, /^Invalid/);
   }
   const send = client();
   assert.equal((await send('tools/call', { name: 'constructor' })).error.code, -32602);
   assert.equal((await send('nope')).error.code, -32601);
   assert.equal(await createMcp({ get })({ jsonrpc: '2.0', method: 'notifications/initialized' }), null);
 });
+
+test('a missing chat carries a code the widget can translate', async () => {
+  const server = http.createServer((request, response) => response.writeHead(404).end());
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  const handle = createMcp({ get: daemonClient({ port: server.address().port }) });
+  const { result } = await handle({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'list_code_chats', arguments: { project: 'gone' } } });
+  server.close();
+  assert.equal(result.isError, true);
+  assert.deepEqual(result.structuredContent, { error: 'missing' });
+});
+
+for (const file of ['widget/chat/index.html', 'widget/bridge-projects/hooks/strings.ts']) {
+  test(`every language has all the text: ${file}`, () => {
+    const source = readFileSync(new URL(`../${file}`, import.meta.url), 'utf8');
+    const strings = Function(`return ${source.match(/const STRINGS = (\{\n[^]*?\n\})/)[1]}`)();
+    const shape = (texts) => Object.entries(texts).map(([key, text]) => [key, text.match(/\{\w+\}/g)?.sort() ?? []]);
+    assert.deepEqual(Object.keys(strings), ['en', 'pt', 'es', 'fr', 'de', 'it', 'ja', 'zh']);
+    for (const texts of Object.values(strings)) assert.deepEqual(shape(texts), shape(strings.en));
+  });
+}
 
 test('a stopped daemon is started once, and a failure is explained', async (t) => {
   const server = http.createServer((request, response) => response.end('up'));
@@ -77,7 +99,7 @@ test('a stopped daemon is started once, and a failure is explained', async (t) =
   assert.deepEqual(await Promise.all([read('/a'), read('/b')]), ['up', 'up']);
   assert.equal(starts, 1);
   const broken = daemonClient({ port: 1 }, async () => { throw new Error('no'); });
-  await assert.rejects(broken('/a'), /não foi possível iniciá-lo/);
+  await assert.rejects(broken('/a'), { code: 'stopped', message: /could not be started/ });
 });
 
 test('it speaks line-delimited JSON over stdio and ends with its input', async () => {

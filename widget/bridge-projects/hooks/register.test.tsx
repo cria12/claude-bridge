@@ -5,7 +5,7 @@ const PANE = {
   component: 'Pane',
   requestId: 'bridge-projects',
   props: {
-    title: 'Projetos',
+    title: 'Projects',
     isFocused: false,
     bodyColumns: 40,
     placement: 'dock',
@@ -30,14 +30,15 @@ const CHATS = [
 const answer = (status: number, text: string) => ({ value: { status, ok: status < 300, headers: {}, text } })
 
 /** Stands for the engine beneath the mod. `server.isUp` turns claude-bridge on and off. */
-function engine(on: any) {
+function engine(on: any, env: Record<string, string> = { LANG: 'en_US.UTF-8' }) {
   const server = { isUp: true, contextStatus: 200 }
   const rows: string[] = []
   const commands: string[][] = []
-  on('command.register', () => ({ value: { command: 'projetos' } }))
+  on('command.register', () => ({ value: { command: 'bridge' } }))
   on('ui.open', () => ({ value: { isPlaced: true } }))
   on('ui.toast', () => ({ value: undefined }))
   mock.clock(on)
+  mock.env(on, env)
   on('session.id', () => ({ value: 'now' }))
   on('session.root', () => ({ value: '/work/here' }))
   on('session.start', (_: unknown, e: any) => ({ cwd: e.cwd }))
@@ -74,12 +75,12 @@ for (const surface of ['desktop', 'terminal'] as const) {
     await ui.press({ key: 'open-demo-app' })
     expect(rows.length).toBe(0)
     expect(await ui.find({ key: 'load-session:now' })).toBe(undefined)
-    expect(await ui.find({ type: 'Text', text: /Sem título/ })).toBeDefined()
+    expect(await ui.find({ type: 'Text', text: /Untitled/ })).toBeDefined()
     await ui.press({ key: 'load-session:s1' })
     expect(rows.length).toBe(1)
     expect(rows[0]).toContain('context of demo-app?chat=session%3As1')
-    expect((await ui.find({ key: 'load-session:s1' }))?.text).toContain('de novo')
-    expect((await ui.find({ key: 'load-entry:7' }))?.text).toBe('Carregar')
+    expect((await ui.find({ key: 'load-session:s1' }))?.text).toContain('again')
+    expect((await ui.find({ key: 'load-entry:7' }))?.text).toBe('Load')
     await ui.press({ key: 'load-project' })
     expect(rows[1]).toContain('context of demo-app')
     await ui.press({ key: 'back' })
@@ -127,4 +128,35 @@ test('claude-bridge can be started from the pane', async ($, on) => {
   expect(await ui.find({ key: 'open-demo-app' })).toBeDefined()
   expect(await ui.find({ key: 'start' })).toBe(undefined)
   await ui.unmount()
+})
+
+const refreshLabel = async (ui: any) => (await ui.find({ key: 'refresh' }))?.text
+
+for (const [env, label] of [
+  [{ LANG: 'pt_PT.UTF-8' }, 'Atualizar'],
+  [{ LANG: 'pt_PT.UTF-8', LC_ALL: 'de_DE.UTF-8' }, 'Aktualisieren'],
+  [{ LANG: 'zh_CN.UTF-8' }, '刷新'],
+  [{ LANG: 'C.UTF-8' }, 'Refresh'],
+  [{ LANG: 'ru_RU.UTF-8' }, 'Refresh'],
+  [{}, 'Refresh'],
+] as const) {
+  test(`the pane follows the computer's language: ${JSON.stringify(env)}`, async ($, on) => {
+    engine(on, env)
+    const ui = await opened($)
+    expect(await refreshLabel(ui)).toBe(label)
+    await ui.unmount()
+  })
+}
+
+test('the language option wins over the computer', { options: { language: 'fr' } }, async ($, on) => {
+  engine(on)
+  const ui = await opened($)
+  expect(await refreshLabel(ui)).toBe('Actualiser')
+  await ui.unmount()
+})
+
+test('the command opens the pane', async ($, on) => {
+  engine(on)
+  await $.session.start({ cwd: '/work/here', surface: 'desktop', isInteractive: true })
+  expect((await $.command.run({ command: 'bridge' })).text).toBe('Projects panel opened.')
 })

@@ -13,6 +13,15 @@ Set these as environment variables before `bin/start-bridge.sh`.
 
 If you did not clone into `~/claude-bridge`, set the `folder` option of the `bridge-projects` plugin, so its start button finds the server.
 
+## Language
+
+The widgets come in English, Portuguese, Spanish, French, German, Italian, Japanese and Simplified Chinese. Any other language gets English. The dashboard is in English.
+
+- **Chat and Cowork widget:** follows the language of the Claude app.
+- **Claude Code panel:** follows your computer's language (`LC_ALL`, `LC_MESSAGES`, `LANG`). To pick one yourself, set the `language` option of the `bridge-projects` plugin, for example to `fr`.
+
+`/bridge` opens the panel. `/projetos` does the same.
+
 ## Files in `~/.claude-bridge`
 
 | Path | Purpose |

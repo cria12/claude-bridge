@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="pt">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Chats do Claude Code</title>
+<title>Claude Code chats</title>
 <style>
   :root {
     color-scheme: light dark;
@@ -40,13 +40,13 @@
 </head>
 <body>
 <header>
-  <button id="back" type="button" hidden>Voltar</button>
-  <h1 id="title">Projetos do Claude Code</h1>
-  <button id="refresh" type="button" class="quiet">Atualizar</button>
+  <button id="back" type="button" hidden></button>
+  <h1 id="title"></h1>
+  <button id="refresh" type="button" class="quiet"></button>
 </header>
-<input id="filter" type="search" placeholder="Procurar projeto" aria-label="Procurar projeto" hidden>
+<input id="filter" type="search" hidden>
 <ul id="list" hidden></ul>
-<p id="empty">A carregar projetos…</p>
+<p id="empty"></p>
 <button id="temporary" type="button" class="quiet" hidden></button>
 <p id="error" role="alert" hidden></p>
 <p id="status" role="status"></p>
@@ -58,13 +58,257 @@ const host = window.parent;
 const pending = new Map();
 let nextId = 1;
 
+/** The widget's text in each language. English is used for any other language. */
+const STRINGS = {
+  en: {
+    refresh: 'Refresh',
+    back: 'Back',
+    search: 'Search projects',
+    seeChats: 'See chats',
+    loadingProjects: 'Loading projects…',
+    loadingChats: 'Loading chats…',
+    noMatch: 'No project with that name.',
+    untitled: 'Untitled',
+    oneMessage: '1 message',
+    messages: '{n} messages',
+    hideTemporary: 'Hide temporary sessions',
+    showTemporary: 'Show temporary sessions ({n})',
+    title: 'Claude Code projects',
+    add: 'Add',
+    remove: 'Remove',
+    adding: 'Adding…',
+    noChats: 'This project has no chats yet.',
+    noProjects: 'There are no Claude Code projects yet.',
+    added: 'In this conversation: {names}. Claude reads it with your next message.',
+    askClaude: 'Read this Claude Code chat with the read_code_chat tool: project {project}, chat {chat}.',
+    asked: 'Claude was asked to read this chat.',
+    noAnswer: 'The app did not answer. Try again.',
+    refused: 'The app refused the request.',
+    failed: 'Could not read from claude-bridge.',
+    stopped: 'claude-bridge is stopped and could not be started.',
+    missing: 'That project or chat no longer exists.',
+  },
+  pt: {
+    refresh: 'Atualizar',
+    back: 'Voltar',
+    search: 'Procurar projeto',
+    seeChats: 'Ver chats',
+    loadingProjects: 'A carregar projetos…',
+    loadingChats: 'A carregar chats…',
+    noMatch: 'Nenhum projeto com esse nome.',
+    untitled: 'Sem título',
+    oneMessage: '1 mensagem',
+    messages: '{n} mensagens',
+    hideTemporary: 'Ocultar sessões temporárias',
+    showTemporary: 'Mostrar sessões temporárias ({n})',
+    title: 'Projetos do Claude Code',
+    add: 'Juntar',
+    remove: 'Retirar',
+    adding: 'A juntar…',
+    noChats: 'Este projeto ainda não tem chats.',
+    noProjects: 'Ainda não há projetos do Claude Code.',
+    added: 'Nesta conversa: {names}. O Claude lê na próxima mensagem.',
+    askClaude: 'Lê este chat do Claude Code com a ferramenta read_code_chat: projeto {project}, chat {chat}.',
+    asked: 'Pedi ao Claude para ler este chat.',
+    noAnswer: 'A app não respondeu. Tente de novo.',
+    refused: 'A app recusou o pedido.',
+    failed: 'Não foi possível ler do claude-bridge.',
+    stopped: 'O claude-bridge está parado e não foi possível iniciá-lo.',
+    missing: 'Esse projeto ou chat já não existe.',
+  },
+  es: {
+    refresh: 'Actualizar',
+    back: 'Volver',
+    search: 'Buscar proyecto',
+    seeChats: 'Ver chats',
+    loadingProjects: 'Cargando proyectos…',
+    loadingChats: 'Cargando chats…',
+    noMatch: 'Ningún proyecto con ese nombre.',
+    untitled: 'Sin título',
+    oneMessage: '1 mensaje',
+    messages: '{n} mensajes',
+    hideTemporary: 'Ocultar sesiones temporales',
+    showTemporary: 'Mostrar sesiones temporales ({n})',
+    title: 'Proyectos de Claude Code',
+    add: 'Añadir',
+    remove: 'Quitar',
+    adding: 'Añadiendo…',
+    noChats: 'Este proyecto aún no tiene chats.',
+    noProjects: 'Aún no hay proyectos de Claude Code.',
+    added: 'En esta conversación: {names}. Claude lo lee con tu próximo mensaje.',
+    askClaude: 'Lee este chat de Claude Code con la herramienta read_code_chat: proyecto {project}, chat {chat}.',
+    asked: 'Se pidió a Claude que lea este chat.',
+    noAnswer: 'La app no respondió. Inténtalo de nuevo.',
+    refused: 'La app rechazó la solicitud.',
+    failed: 'No se pudo leer de claude-bridge.',
+    stopped: 'claude-bridge está detenido y no se pudo iniciar.',
+    missing: 'Ese proyecto o chat ya no existe.',
+  },
+  fr: {
+    refresh: 'Actualiser',
+    back: 'Retour',
+    search: 'Rechercher un projet',
+    seeChats: 'Voir les chats',
+    loadingProjects: 'Chargement des projets…',
+    loadingChats: 'Chargement des chats…',
+    noMatch: 'Aucun projet avec ce nom.',
+    untitled: 'Sans titre',
+    oneMessage: '1 message',
+    messages: '{n} messages',
+    hideTemporary: 'Masquer les sessions temporaires',
+    showTemporary: 'Afficher les sessions temporaires ({n})',
+    title: 'Projets Claude Code',
+    add: 'Ajouter',
+    remove: 'Retirer',
+    adding: 'Ajout…',
+    noChats: 'Ce projet n\'a pas encore de chats.',
+    noProjects: 'Il n\'y a pas encore de projets Claude Code.',
+    added: 'Dans cette conversation : {names}. Claude le lira avec votre prochain message.',
+    askClaude: 'Lis ce chat Claude Code avec l\'outil read_code_chat : projet {project}, chat {chat}.',
+    asked: 'Claude a été invité à lire ce chat.',
+    noAnswer: 'L\'application n\'a pas répondu. Réessayez.',
+    refused: 'L\'application a refusé la demande.',
+    failed: 'Impossible de lire claude-bridge.',
+    stopped: 'claude-bridge est arrêté et n\'a pas pu être démarré.',
+    missing: 'Ce projet ou ce chat n\'existe plus.',
+  },
+  de: {
+    refresh: 'Aktualisieren',
+    back: 'Zurück',
+    search: 'Projekt suchen',
+    seeChats: 'Chats ansehen',
+    loadingProjects: 'Projekte werden geladen…',
+    loadingChats: 'Chats werden geladen…',
+    noMatch: 'Kein Projekt mit diesem Namen.',
+    untitled: 'Ohne Titel',
+    oneMessage: '1 Nachricht',
+    messages: '{n} Nachrichten',
+    hideTemporary: 'Temporäre Sitzungen ausblenden',
+    showTemporary: 'Temporäre Sitzungen anzeigen ({n})',
+    title: 'Claude Code-Projekte',
+    add: 'Hinzufügen',
+    remove: 'Entfernen',
+    adding: 'Wird hinzugefügt…',
+    noChats: 'Dieses Projekt hat noch keine Chats.',
+    noProjects: 'Es gibt noch keine Claude Code-Projekte.',
+    added: 'In dieser Unterhaltung: {names}. Claude liest es mit deiner nächsten Nachricht.',
+    askClaude: 'Lies diesen Claude Code-Chat mit dem Tool read_code_chat: Projekt {project}, Chat {chat}.',
+    asked: 'Claude wurde gebeten, diesen Chat zu lesen.',
+    noAnswer: 'Die App hat nicht geantwortet. Versuche es noch einmal.',
+    refused: 'Die App hat die Anfrage abgelehnt.',
+    failed: 'claude-bridge konnte nicht gelesen werden.',
+    stopped: 'claude-bridge läuft nicht und konnte nicht gestartet werden.',
+    missing: 'Dieses Projekt oder dieser Chat existiert nicht mehr.',
+  },
+  it: {
+    refresh: 'Aggiorna',
+    back: 'Indietro',
+    search: 'Cerca progetto',
+    seeChats: 'Vedi chat',
+    loadingProjects: 'Caricamento dei progetti…',
+    loadingChats: 'Caricamento delle chat…',
+    noMatch: 'Nessun progetto con questo nome.',
+    untitled: 'Senza titolo',
+    oneMessage: '1 messaggio',
+    messages: '{n} messaggi',
+    hideTemporary: 'Nascondi sessioni temporanee',
+    showTemporary: 'Mostra sessioni temporanee ({n})',
+    title: 'Progetti di Claude Code',
+    add: 'Aggiungi',
+    remove: 'Togli',
+    adding: 'Aggiunta…',
+    noChats: 'Questo progetto non ha ancora chat.',
+    noProjects: 'Non ci sono ancora progetti di Claude Code.',
+    added: 'In questa conversazione: {names}. Claude lo legge con il prossimo messaggio.',
+    askClaude: 'Leggi questa chat di Claude Code con lo strumento read_code_chat: progetto {project}, chat {chat}.',
+    asked: 'È stato chiesto a Claude di leggere questa chat.',
+    noAnswer: 'L\'app non ha risposto. Riprova.',
+    refused: 'L\'app ha rifiutato la richiesta.',
+    failed: 'Impossibile leggere da claude-bridge.',
+    stopped: 'claude-bridge è fermo e non è stato possibile avviarlo.',
+    missing: 'Quel progetto o quella chat non esiste più.',
+  },
+  ja: {
+    refresh: '更新',
+    back: '戻る',
+    search: 'プロジェクトを検索',
+    seeChats: 'チャットを見る',
+    loadingProjects: 'プロジェクトを読み込み中…',
+    loadingChats: 'チャットを読み込み中…',
+    noMatch: 'その名前のプロジェクトはありません。',
+    untitled: '無題',
+    oneMessage: 'メッセージ 1 件',
+    messages: 'メッセージ {n} 件',
+    hideTemporary: '一時セッションを隠す',
+    showTemporary: '一時セッションを表示（{n}）',
+    title: 'Claude Code のプロジェクト',
+    add: '追加',
+    remove: '取り消す',
+    adding: '追加中…',
+    noChats: 'このプロジェクトにはまだチャットがありません。',
+    noProjects: 'Claude Code のプロジェクトはまだありません。',
+    added: 'この会話に追加済み：{names}。次のメッセージと一緒に Claude が読みます。',
+    askClaude: 'read_code_chat ツールでこの Claude Code のチャットを読んでください：プロジェクト {project}、チャット {chat}。',
+    asked: 'このチャットを読むよう Claude に依頼しました。',
+    noAnswer: 'アプリが応答しませんでした。もう一度お試しください。',
+    refused: 'アプリがリクエストを拒否しました。',
+    failed: 'claude-bridge から読み込めませんでした。',
+    stopped: 'claude-bridge は停止しており、起動できませんでした。',
+    missing: 'そのプロジェクトまたはチャットはもう存在しません。',
+  },
+  zh: {
+    refresh: '刷新',
+    back: '返回',
+    search: '搜索项目',
+    seeChats: '查看对话',
+    loadingProjects: '正在加载项目…',
+    loadingChats: '正在加载对话…',
+    noMatch: '没有该名称的项目。',
+    untitled: '无标题',
+    oneMessage: '1 条消息',
+    messages: '{n} 条消息',
+    hideTemporary: '隐藏临时会话',
+    showTemporary: '显示临时会话（{n}）',
+    title: 'Claude Code 项目',
+    add: '加入',
+    remove: '移除',
+    adding: '正在加入…',
+    noChats: '此项目还没有对话。',
+    noProjects: '还没有 Claude Code 项目。',
+    added: '已加入此对话：{names}。Claude 会在你发送下一条消息时阅读。',
+    askClaude: '请用 read_code_chat 工具阅读这个 Claude Code 对话：项目 {project}，对话 {chat}。',
+    asked: '已请 Claude 阅读此对话。',
+    noAnswer: '应用没有响应，请重试。',
+    refused: '应用拒绝了请求。',
+    failed: '无法从 claude-bridge 读取。',
+    stopped: 'claude-bridge 已停止，且无法启动。',
+    missing: '该项目或对话已不存在。',
+  },
+};
+let locale = 'en';
+let strings = STRINGS.en;
+const t = (key, values = {}) => strings[key].replace(/\{(\w+)\}/g, (whole, slot) => String(values[slot] ?? whole));
+
+/** Takes a locale such as `pt-BR`. An unusable one leaves the widget in English. */
+function useLocale(wanted) {
+  const name = String(wanted).toLowerCase().split(/[-_]/)[0];
+  const isKnown = Object.hasOwn(STRINGS, name);
+  strings = isKnown ? STRINGS[name] : STRINGS.en;
+  try {
+    locale = isKnown ? Intl.getCanonicalLocales(wanted)[0] : 'en';
+  } catch {
+    locale = name;
+  }
+  document.documentElement.lang = locale;
+}
+
 const post = (message) => host.postMessage({ jsonrpc: '2.0', ...message }, '*');
 function request(method, params) {
   const id = nextId++;
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       pending.delete(id);
-      reject(new Error('A app não respondeu. Tenta de novo.'));
+      reject(new Error(t('noAnswer')));
     }, 30000);
     pending.set(id, { resolve, reject, timer });
     post({ id, method, params });
@@ -72,7 +316,10 @@ function request(method, params) {
 }
 async function callTool(name, input) {
   const result = await request('tools/call', { name, arguments: input });
-  if (result.isError) throw new Error(result.content?.[0]?.text ?? 'Não foi possível ler do claude-bridge.');
+  if (result.isError) {
+    const known = { stopped: 'stopped', missing: 'missing' }[result.structuredContent?.error];
+    throw new Error(known ? t(known) : result.content?.[0]?.text ?? t('failed'));
+  }
   return result;
 }
 
@@ -81,9 +328,9 @@ const state = { projects: null, project: null, chats: null, showTemporary: false
 let added = new Map();
 
 const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-const when = (time) => new Date(time).toLocaleString('pt', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-const count = (number) => `${number} ${number === 1 ? 'mensagem' : 'mensagens'}`;
-const nameOf = (chat) => chat.title?.trim() || 'Sem título';
+const when = (time) => new Date(time).toLocaleString(locale, { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const count = (number) => (number === 1 ? t('oneMessage') : t('messages', { n: number }));
+const nameOf = (chat) => chat.title?.trim() || t('untitled');
 
 // Names and titles are other people's text: they only ever go in through textContent.
 function element(tag, text, className) {
@@ -97,7 +344,7 @@ function row(name, detail, key, label, onClick) {
   const words = element('div');
   words.append(element('div', name, 'name'), element('div', detail, 'detail'));
   words.firstChild.title = name;
-  const button = element('button', state.busy === key ? 'A juntar…' : label);
+  const button = element('button', state.busy === key ? t('adding') : label);
   button.type = 'button';
   button.dataset.key = key;
   button.disabled = state.busy !== null;
@@ -111,7 +358,11 @@ function render() {
   const focused = document.activeElement?.dataset?.key;
   const inProject = state.project !== null;
   $('back').hidden = !inProject;
-  $('title').textContent = inProject ? state.project : 'Projetos do Claude Code';
+  $('back').textContent = t('back');
+  $('title').textContent = inProject ? state.project : t('title');
+  $('refresh').textContent = t('refresh');
+  $('filter').placeholder = t('search');
+  $('filter').setAttribute('aria-label', t('search'));
   $('refresh').disabled = state.busy !== null;
   $('filter').hidden = inProject || !state.projects?.length;
   let rows = [];
@@ -121,24 +372,24 @@ function render() {
     rows = (state.chats ?? []).map((chat) => {
       const isAdded = added.has(chat.id);
       return row(nameOf(chat), `${count(chat.messageCount)} · ${when(chat.updatedAt)}`, chat.id,
-        isAdded ? 'Retirar' : 'Juntar', () => toggle(chat));
+        isAdded ? t('remove') : t('add'), () => toggle(chat));
     });
-    empty = state.chats === null ? (state.error ? '' : 'A carregar chats…') : 'Este projeto ainda não tem chats.';
+    empty = state.chats === null ? (state.error ? '' : t('loadingChats')) : t('noChats');
   } else {
     const query = plain($('filter').value.trim());
     rows = (state.projects ?? [])
       .filter((project) => (state.showTemporary || query || !project.temporary) && plain(project.slug).includes(query))
       .map((project) => row(project.slug, `${count(project.codeCount)} · ${when(project.updatedAt)}`, `open:${project.slug}`,
-        'Ver chats', () => openProject(project.slug)));
-    if (state.projects === null) empty = state.error ? '' : 'A carregar projetos…';
-    else empty = query ? 'Nenhum projeto com esse nome.' : 'Ainda não há projetos do Claude Code.';
+        t('seeChats'), () => openProject(project.slug)));
+    if (state.projects === null) empty = state.error ? '' : t('loadingProjects');
+    else empty = query ? t('noMatch') : t('noProjects');
   }
   $('list').replaceChildren(...rows);
   $('list').hidden = rows.length === 0;
   $('empty').textContent = empty;
   $('empty').hidden = rows.length > 0 || empty === '';
   $('temporary').hidden = inProject || temporary === 0 || $('filter').value.trim() !== '';
-  $('temporary').textContent = state.showTemporary ? 'Ocultar sessões temporárias' : `Mostrar sessões temporárias (${temporary})`;
+  $('temporary').textContent = state.showTemporary ? t('hideTemporary') : t('showTemporary', { n: temporary });
   $('error').hidden = state.error === null;
   $('error').textContent = state.error ?? '';
   $('status').textContent = state.status;
@@ -172,7 +423,7 @@ function openProject(project) {
   loadChats(project);
 }
 
-const summary = () => (added.size === 0 ? '' : `Nesta conversa: ${[...added.values()].map((one) => one.name).join(', ')}. O Claude lê na tua próxima mensagem.`);
+const summary = () => (added.size === 0 ? '' : t('added', { names: [...added.values()].map((one) => one.name).join(', ') }));
 
 async function toggle(chat) {
   if (state.busy !== null) return;
@@ -193,9 +444,9 @@ async function toggle(chat) {
       // A host that takes no context can still be asked, in a visible message, to read the chat itself.
       await request('ui/message', {
         role: 'user',
-        content: [{ type: 'text', text: `Lê este chat do Claude Code com a ferramenta read_code_chat: projeto ${project}, chat ${chat.id}.` }],
+        content: [{ type: 'text', text: t('askClaude', { project, chat: chat.id }) }],
       });
-      set({ busy: null, status: 'Pedi ao Claude para ler este chat.' });
+      set({ busy: null, status: t('asked') });
     }
   } catch (error) {
     set({ busy: null, error: error.message });
@@ -203,6 +454,10 @@ async function toggle(chat) {
 }
 
 function applyHost(context) {
+  if (typeof context?.locale === 'string') {
+    useLocale(context.locale);
+    render();
+  }
   if (context?.theme === 'light' || context?.theme === 'dark') document.documentElement.style.colorScheme = context.theme;
   for (const [name, value] of Object.entries(context?.styles?.variables ?? {})) {
     if (name.startsWith('--') && typeof value === 'string') document.documentElement.style.setProperty(name, value);
@@ -217,7 +472,7 @@ window.addEventListener('message', (event) => {
     if (!waiting) return;
     pending.delete(id);
     clearTimeout(waiting.timer);
-    if (error) waiting.reject(new Error(error.message || 'A app recusou o pedido.'));
+    if (error) waiting.reject(new Error(error.message || t('refused')));
     else waiting.resolve(result ?? {});
   } else if (method === 'ui/notifications/tool-result') {
     const projects = params?.structuredContent?.projects;
@@ -247,6 +502,8 @@ new ResizeObserver(() => {
   post({ method: 'ui/notifications/size-changed', params: { width: document.documentElement.clientWidth, height } });
 }).observe(document.body);
 
+useLocale(navigator.language);
+render();
 request('ui/initialize', {
   protocolVersion: '2026-01-26',
   appInfo: { name: 'claude-bridge', version: '0.1.0' },

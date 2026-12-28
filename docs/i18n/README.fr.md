@@ -38,7 +38,7 @@ Tout est enregistré sur votre ordinateur. Sans compte, sans serveur cloud et sa
 
 ![Panneau Projets dans Claude Code (illustration)](../images/code-pane.png)
 
-> Les images utilisent des données inventées. Les boutons des widgets sont en portugais pour l'instant ; les étapes ci-dessous les traduisent.
+> Les images utilisent des données inventées. Les widgets suivent votre langue (les 8 de cette page) ; sinon, ils s'affichent en anglais.
 
 ## Fonctionnement
 
@@ -96,9 +96,9 @@ flowchart LR
 
 ## Utilisation dans Claude Code
 
-1. Ouvrez une nouvelle session et cliquez sur **Projetos** (Projets) au-dessus de la zone de message, ou tapez `/projetos`.
-2. Cliquez sur **Ver chats** (Voir les chats) pour un projet.
-3. Cliquez sur **Carregar** (Charger) pour un chat. **Carregar projeto** charge l'historique récent de tout le projet.
+1. Ouvrez une nouvelle session et cliquez sur **Projets** au-dessus de la zone de message, ou tapez `/bridge`.
+2. Cliquez sur **Voir les chats** pour un projet.
+3. Cliquez sur **Charger** pour un chat. **Charger le projet** charge l'historique récent de tout le projet.
 4. Envoyez votre message suivant. Claude lit le chat en même temps.
 
 Au clavier, utilisez le nom du projet :
@@ -116,7 +116,7 @@ Au clavier, utilisez le nom du projet :
    ```
 
 2. Autorisez l'outil `claude-bridge` si l'application le demande.
-3. Cliquez sur **Ver chats** (Voir les chats) pour un projet, puis sur **Juntar** (Ajouter) pour un chat. **Retirar** le retire.
+3. Cliquez sur **Voir les chats** pour un projet, puis sur **Ajouter** pour un chat. **Retirer** l'enlève.
 4. Envoyez votre message suivant. Claude lit le chat en même temps.
 
 > Le widget appartient à la conversation où vous l'avez demandé : redemandez-le dans chaque nouveau chat.
@@ -153,7 +153,7 @@ Les réglages, les fichiers, l'API HTTP et la désinstallation sont dans la [ré
 Quittez complètement l'application, pas seulement la fenêtre, rouvrez-la et demandez-le dans une conversation. Il n'apparaît jamais sur l'écran d'accueil vide.
 
 **Le panneau indique que le serveur est arrêté**<br>
-Cliquez sur **Iniciar** (Démarrer) ou lancez `bin/start-bridge.sh`.
+Cliquez sur **Démarrer** ou lancez `bin/start-bridge.sh`.
 
 **Une ancienne session manque**<br>
 Par défaut, seuls les 7 derniers jours sont lus. Voir `CLAUDE_BRIDGE_BACKFILL_DAYS` dans la référence.
