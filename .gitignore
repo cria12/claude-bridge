@@ -1,0 +1,9 @@
+node_modules/
+*.db
+*.db-*
+*.log
+*.zip
+.env*
+.claude/
+widget/bridge-projects/.claude-plugin/types/
+widget/bridge-projects/tsconfig.json

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-label="claude-bridge: Chat and Cowork on one side, Claude Code on the other, one shared memory">
+<rect width="1200" height="360" rx="16" fill="#101216"/>
+<g fill="none" stroke="#2c323d" stroke-width="2"><rect x="60" y="90" width="230" height="180" rx="12" fill="#171a20"/><rect x="910" y="90" width="230" height="180" rx="12" fill="#171a20"/></g>
+<g font-family="ui-sans-serif,system-ui,sans-serif" fill="#e7e9ee" text-anchor="middle"><text x="175" y="128" font-size="20" font-weight="600">Chat / Cowork</text><text x="1025" y="128" font-size="20" font-weight="600">Claude Code</text>
+<text x="600" y="180" font-size="54" font-weight="700" font-family="ui-monospace,Menlo,Consolas,monospace">claude-bridge</text><text x="600" y="222" font-size="21" fill="#a3abb9">One memory for all your Claude chats</text></g>
+<g fill="#2c323d"><rect x="84" y="152" width="130" height="14" rx="7"/><rect x="136" y="180" width="130" height="14" rx="7" fill="#8ab4f8"/><rect x="84" y="208" width="160" height="14" rx="7"/><rect x="84" y="236" width="96" height="14" rx="7"/>
+<rect x="934" y="152" width="22" height="14" rx="4" fill="#7fd1a0"/><rect x="966" y="152" width="130" height="14" rx="4"/><rect x="966" y="180" width="96" height="14" rx="4"/><rect x="934" y="208" width="22" height="14" rx="4" fill="#7fd1a0"/><rect x="966" y="208" width="146" height="14" rx="4"/><rect x="966" y="236" width="76" height="14" rx="4"/></g>
+<path d="M290 270 Q600 340 910 270" fill="none" stroke="#8ab4f8" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"><animate attributeName="stroke-dashoffset" from="28" to="0" dur="1.6s" repeatCount="indefinite"/></path>
+</svg>

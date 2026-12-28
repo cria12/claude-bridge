@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chats do Claude Code</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --text: var(--color-text-primary, light-dark(#1f1e1d, #f0eee6));
+    --muted: var(--color-text-secondary, light-dark(#5e5d59, #b5b3aa));
+    --danger: var(--color-text-danger, light-dark(#a32d2d, #f09595));
+    --line: var(--color-border-tertiary, light-dark(#dedcd3, #44433f));
+    --control-line: var(--color-border-primary, light-dark(#87867f, #87867f));
+    --fill: var(--color-background-secondary, light-dark(#f5f4ed, #30302e));
+    --radius: var(--border-radius-md, 8px);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { margin: 0; padding: 4px; background: transparent; color: var(--text); font: 14px/1.5 var(--font-sans, system-ui, sans-serif); }
+  header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+  h1 { margin: 0; flex: 1 1 140px; min-width: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+  button, input { font: inherit; color: inherit; background: transparent; border: 1px solid var(--control-line); border-radius: var(--radius); min-height: 44px; padding: 0 14px; }
+  button { cursor: pointer; white-space: nowrap; }
+  button:hover:not(:disabled) { background: var(--fill); }
+  button:disabled { opacity: .6; cursor: default; }
+  button.quiet { border-color: transparent; color: var(--muted); }
+  input { width: 100%; margin-bottom: 8px; }
+  input::placeholder { color: var(--muted); opacity: 1; }
+  :focus-visible { outline: 2px solid var(--color-ring-primary, currentColor); outline-offset: -2px; }
+  ul { list-style: none; margin: 0; padding: 0; max-height: 420px; overflow-y: auto; border-top: 1px solid var(--line); }
+  li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  li > div { flex: 1; min-width: 0; }
+  .name { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .detail, #status, #empty { color: var(--muted); font-size: 13px; }
+  p { margin: 8px 0 0; }
+  #empty { margin: 12px 0; }
+  #error { color: var(--danger); }
+</style>
+</head>
+<body>
+<header>
+  <button id="back" type="button" hidden>Voltar</button>
+  <h1 id="title">Projetos do Claude Code</h1>
+  <button id="refresh" type="button" class="quiet">Atualizar</button>
+</header>
+<input id="filter" type="search" placeholder="Procurar projeto" aria-label="Procurar projeto" hidden>
+<ul id="list" hidden></ul>
+<p id="empty">A carregar projetos…</p>
+<button id="temporary" type="button" class="quiet" hidden></button>
+<p id="error" role="alert" hidden></p>
+<p id="status" role="status"></p>
+
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const host = window.parent;
+const pending = new Map();
+let nextId = 1;
+
+const post = (message) => host.postMessage({ jsonrpc: '2.0', ...message }, '*');
+function request(method, params) {
+  const id = nextId++;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      pending.delete(id);
+      reject(new Error('A app não respondeu. Tenta de novo.'));
+    }, 30000);
+    pending.set(id, { resolve, reject, timer });
+    post({ id, method, params });
+  });
+}
+async function callTool(name, input) {
+  const result = await request('tools/call', { name, arguments: input });
+  if (result.isError) throw new Error(result.content?.[0]?.text ?? 'Não foi possível ler do claude-bridge.');
+  return result;
+}
+
+const state = { projects: null, project: null, chats: null, showTemporary: false, busy: null, error: null, status: '' };
+/** Chats in this conversation's context. The host keeps only the latest update, so each one sends them all. */
+let added = new Map();
+
+const plain = (text) => text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+const when = (time) => new Date(time).toLocaleString('pt', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+const count = (number) => `${number} ${number === 1 ? 'mensagem' : 'mensagens'}`;
+const nameOf = (chat) => chat.title?.trim() || 'Sem título';
+
+// Names and titles are other people's text: they only ever go in through textContent.
+function element(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function row(name, detail, key, label, onClick) {
+  const item = element('li');
+  const words = element('div');
+  words.append(element('div', name, 'name'), element('div', detail, 'detail'));
+  words.firstChild.title = name;
+  const button = element('button', state.busy === key ? 'A juntar…' : label);
+  button.type = 'button';
+  button.dataset.key = key;
+  button.disabled = state.busy !== null;
+  button.setAttribute('aria-label', `${label}: ${name}`);
+  button.addEventListener('click', onClick);
+  item.append(words, button);
+  return item;
+}
+
+function render() {
+  const focused = document.activeElement?.dataset?.key;
+  const inProject = state.project !== null;
+  $('back').hidden = !inProject;
+  $('title').textContent = inProject ? state.project : 'Projetos do Claude Code';
+  $('refresh').disabled = state.busy !== null;
+  $('filter').hidden = inProject || !state.projects?.length;
+  let rows = [];
+  let empty = '';
+  const temporary = state.projects?.filter((project) => project.temporary).length ?? 0;
+  if (inProject) {
+    rows = (state.chats ?? []).map((chat) => {
+      const isAdded = added.has(chat.id);
+      return row(nameOf(chat), `${count(chat.messageCount)} · ${when(chat.updatedAt)}`, chat.id,
+        isAdded ? 'Retirar' : 'Juntar', () => toggle(chat));
+    });
+    empty = state.chats === null ? (state.error ? '' : 'A carregar chats…') : 'Este projeto ainda não tem chats.';
+  } else {
+    const query = plain($('filter').value.trim());
+    rows = (state.projects ?? [])
+      .filter((project) => (state.showTemporary || query || !project.temporary) && plain(project.slug).includes(query))
+      .map((project) => row(project.slug, `${count(project.codeCount)} · ${when(project.updatedAt)}`, `open:${project.slug}`,
+        'Ver chats', () => openProject(project.slug)));
+    if (state.projects === null) empty = state.error ? '' : 'A carregar projetos…';
+    else empty = query ? 'Nenhum projeto com esse nome.' : 'Ainda não há projetos do Claude Code.';
+  }
+  $('list').replaceChildren(...rows);
+  $('list').hidden = rows.length === 0;
+  $('empty').textContent = empty;
+  $('empty').hidden = rows.length > 0 || empty === '';
+  $('temporary').hidden = inProject || temporary === 0 || $('filter').value.trim() !== '';
+  $('temporary').textContent = state.showTemporary ? 'Ocultar sessões temporárias' : `Mostrar sessões temporárias (${temporary})`;
+  $('error').hidden = state.error === null;
+  $('error').textContent = state.error ?? '';
+  $('status').textContent = state.status;
+  if (focused) [...$('list').querySelectorAll('button')].find((button) => button.dataset.key === focused)?.focus();
+}
+function set(changes) {
+  Object.assign(state, changes);
+  render();
+}
+
+async function loadProjects() {
+  try {
+    const { structuredContent } = await callTool('show_code_chats', {});
+    set({ projects: structuredContent.projects, error: null });
+  } catch (error) {
+    set({ error: error.message });
+  }
+}
+async function loadChats(project) {
+  try {
+    const { structuredContent } = await callTool('list_code_chats', { project });
+    // The person may have moved on while this was loading.
+    if (state.project === project) set({ chats: structuredContent.chats, error: null });
+  } catch (error) {
+    if (state.project === project) set({ error: error.message });
+  }
+}
+function openProject(project) {
+  set({ project, chats: null, error: null });
+  $('back').focus();
+  loadChats(project);
+}
+
+const summary = () => (added.size === 0 ? '' : `Nesta conversa: ${[...added.values()].map((one) => one.name).join(', ')}. O Claude lê na tua próxima mensagem.`);
+
+async function toggle(chat) {
+  if (state.busy !== null) return;
+  const project = state.project;
+  set({ busy: chat.id, error: null });
+  try {
+    const next = new Map(added);
+    if (!next.delete(chat.id)) {
+      const { content } = await callTool('read_code_chat', { project, chat: chat.id });
+      next.set(chat.id, { name: nameOf(chat), text: content[0].text });
+    }
+    try {
+      await request('ui/update-model-context', { content: [...next.values()].map(({ text }) => ({ type: 'text', text })) });
+      added = next;
+      set({ busy: null, status: summary() });
+    } catch (error) {
+      if (!next.has(chat.id)) throw error;
+      // A host that takes no context can still be asked, in a visible message, to read the chat itself.
+      await request('ui/message', {
+        role: 'user',
+        content: [{ type: 'text', text: `Lê este chat do Claude Code com a ferramenta read_code_chat: projeto ${project}, chat ${chat.id}.` }],
+      });
+      set({ busy: null, status: 'Pedi ao Claude para ler este chat.' });
+    }
+  } catch (error) {
+    set({ busy: null, error: error.message });
+  }
+}
+
+function applyHost(context) {
+  if (context?.theme === 'light' || context?.theme === 'dark') document.documentElement.style.colorScheme = context.theme;
+  for (const [name, value] of Object.entries(context?.styles?.variables ?? {})) {
+    if (name.startsWith('--') && typeof value === 'string') document.documentElement.style.setProperty(name, value);
+  }
+}
+
+window.addEventListener('message', (event) => {
+  if (event.source !== host || event.data?.jsonrpc !== '2.0') return;
+  const { id, method, params, result, error } = event.data;
+  if (method === undefined) {
+    const waiting = pending.get(id);
+    if (!waiting) return;
+    pending.delete(id);
+    clearTimeout(waiting.timer);
+    if (error) waiting.reject(new Error(error.message || 'A app recusou o pedido.'));
+    else waiting.resolve(result ?? {});
+  } else if (method === 'ui/notifications/tool-result') {
+    const projects = params?.structuredContent?.projects;
+    if (Array.isArray(projects)) set({ projects, error: null });
+    else loadProjects();
+  } else if (method === 'ui/notifications/host-context-changed') {
+    applyHost(params);
+  } else if (id !== undefined) {
+    if (method === 'ping' || method === 'ui/resource-teardown') post({ id, result: {} });
+    else post({ id, error: { code: -32601, message: 'Method not found' } });
+  }
+});
+
+$('back').addEventListener('click', () => {
+  set({ project: null, chats: null, error: null });
+  $('filter').focus();
+});
+$('refresh').addEventListener('click', () => (state.project === null ? loadProjects() : loadChats(state.project)));
+$('temporary').addEventListener('click', () => set({ showTemporary: !state.showTemporary }));
+$('filter').addEventListener('input', render);
+
+let lastHeight = 0;
+new ResizeObserver(() => {
+  const height = Math.ceil(document.body.getBoundingClientRect().height);
+  if (height === lastHeight) return;
+  lastHeight = height;
+  post({ method: 'ui/notifications/size-changed', params: { width: document.documentElement.clientWidth, height } });
+}).observe(document.body);
+
+request('ui/initialize', {
+  protocolVersion: '2026-01-26',
+  appInfo: { name: 'claude-bridge', version: '0.1.0' },
+  appCapabilities: { availableDisplayModes: ['inline'] },
+}).then((result) => {
+  applyHost(result.hostContext);
+  post({ method: 'ui/notifications/initialized', params: {} });
+}).catch((error) => set({ error: error.message }));
+</script>
+</body>
+</html>

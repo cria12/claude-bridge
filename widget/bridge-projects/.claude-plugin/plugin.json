@@ -1,0 +1,14 @@
+{
+  "name": "bridge-projects",
+  "version": "0.1.0",
+  "description": "Pick a claude-bridge project and load its history into the current session",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "folder": {
+      "type": "string",
+      "title": "claude-bridge folder",
+      "description": "Where claude-bridge is installed. Used by the Start button. Leave empty for ~/claude-bridge.",
+      "default": ""
+    }
+  }
+}

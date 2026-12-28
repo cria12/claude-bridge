@@ -1,0 +1,19 @@
+{
+  "name": "claude-bridge",
+  "version": "0.1.0",
+  "description": "Local-first context bridge between Claude Chat / Cowork and Claude Code",
+  "private": true,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cria12/claude-bridge.git"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "bin/start-bridge.sh foreground",
+    "test": "node --disable-warning=ExperimentalWarning --test test/*.test.js"
+  }
+}

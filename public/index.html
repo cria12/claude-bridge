@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>claude-bridge</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <h1>claude-bridge</h1>
+    <div class="switcher">
+      <label for="project">Project</label>
+      <select id="project" disabled><option>Loading…</option></select>
+      <button type="button" id="new-project" aria-expanded="false" aria-controls="new-form">New</button>
+    </div>
+    <form id="new-form" class="new-form" hidden>
+      <label for="new-name" class="visually-hidden">New project name</label>
+      <input id="new-name" maxlength="64" placeholder="project-name" autocomplete="off" spellcheck="false" required>
+      <button type="submit">Create</button>
+    </form>
+    <button type="button" id="copy-command" disabled>Copy /ctx command</button>
+    <p id="connection" class="connection" data-state="connecting" role="status">Connecting</p>
+  </header>
+
+  <div id="error" class="banner" role="alert" hidden>
+    <p id="error-text"></p>
+    <button type="button" id="retry">Try again</button>
+  </div>
+
+  <main class="split">
+    <section class="pane" aria-labelledby="chat-heading">
+      <h2 id="chat-heading">Chat / Cowork</h2>
+      <div class="filter">
+        <label for="conversation">Conversation</label>
+        <select id="conversation" disabled><option value="">All conversations</option></select>
+      </div>
+      <div class="tools">
+        <button type="button" id="import">Import chat history</button>
+        <input type="file" id="import-file" accept=".zip,application/zip" hidden>
+        <div id="move" class="switcher" hidden>
+          <label for="move-to">Move to</label>
+          <select id="move-to"></select>
+        </div>
+        <p id="import-status" role="status">Use the .zip from claude.ai: Settings, Privacy, Export data.</p>
+      </div>
+      <details class="note">
+        <summary>Add a note</summary>
+        <form id="composer" class="composer">
+          <label for="title">Title <span class="hint">optional</span></label>
+          <input id="title" maxlength="200" autocomplete="off">
+          <label for="content">Context to share with Claude Code</label>
+          <textarea id="content" rows="4" required placeholder="Paste a decision, summary or conversation"></textarea>
+          <div class="composer-actions">
+            <button type="submit" class="primary" id="sync" disabled>Sync to project</button>
+            <p id="composer-status" role="status"></p>
+          </div>
+        </form>
+      </details>
+      <div id="chat" class="feed" aria-busy="true"></div>
+    </section>
+
+    <section class="pane" aria-labelledby="code-heading">
+      <h2 id="code-heading">Claude Code sessions</h2>
+      <div class="filter">
+        <label for="session">Session</label>
+        <select id="session" disabled><option value="">All sessions</option></select>
+      </div>
+      <div id="code" class="feed" aria-busy="true"></div>
+    </section>
+  </main>
+</body>
+</html>
